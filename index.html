@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Escape Ms. Latigay!</title>
+<meta name="claude:search" content="A playable geometry board game for students. A student races around a red-and-white checkerboard track while Ms. Latigay chases, with dice, Unit 4 geometry questions, detention, random events and collectible shields. Similar to a classroom trivia board game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--red:#d7263d;--wh:#fff;--bk:#14101c;--pu:#6a2bbd;--pu2:#2a1346;--tx:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(#3b1a66,#14101c);color:var(--tx);font-family:system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
+h1{margin:6px 0;text-align:center;font-size:clamp(20px,4vw,34px);letter-spacing:1px;color:#fff;text-shadow:0 2px 0 var(--red)}
+.wrap{max-width:1000px;margin:auto;padding:6px 8px}
+.stats{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:6px}
+.stat{background:var(--pu2);border:2px solid var(--pu);border-radius:10px;padding:4px 10px;font-size:13px;text-align:center}
+.stat b{display:block;font-size:18px}
+#turn{font-weight:700;border-color:var(--red)}
+#board{position:relative;display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(9,1fr);aspect-ratio:11/9;border:4px solid var(--bk);border-radius:10px;box-shadow:0 0 0 3px var(--pu),0 10px 30px #000a;background:var(--bk);overflow:hidden}
+.c{display:flex;align-items:center;justify-content:center;font-size:clamp(8px,2.4vw,20px);position:relative}
+.c.r{background:var(--red)}.c.w{background:var(--wh)}
+.c.t{outline:2px solid var(--bk);outline-offset:-2px;z-index:2;box-shadow:inset 0 0 0 3px var(--pu)}
+.c.t span{font-size:.8em;pointer-events:none}
+.c.t i{position:absolute;top:0;left:1px;font:700 clamp(5px,1.1vw,9px)/1 sans-serif;color:#000a;font-style:normal}
+.corner{z-index:1;background:linear-gradient(135deg,var(--pu),var(--bk));display:flex;align-items:flex-start;justify-content:flex-start;font-size:clamp(28px,9vw,80px);padding:2px;border:2px solid #fff3;position:relative;overflow:hidden}
+.corner small{position:absolute;bottom:2px;right:4px;font-size:clamp(6px,1.4vw,11px);color:#fff;font-weight:700;text-align:right}
+.corner.br,.corner.bl{align-items:flex-end}.corner.tr,.corner.br{justify-content:flex-end}
+.corner.tr small,.corner.br small{left:4px;right:auto;text-align:left}
+#mid{grid-area:4/4/7/9;background:radial-gradient(var(--pu),var(--bk));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:3px solid #fff;z-index:1;font-weight:900;font-size:clamp(11px,3.4vw,34px);line-height:1.1;text-shadow:0 3px 0 var(--red);padding:4px}
+#mid small{font-size:clamp(8px,1.6vw,14px);text-shadow:none;font-weight:600;margin-top:6px;opacity:.9}
+.tok{position:absolute;width:9.09%;height:11.1%;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,4vw,34px);transition:left .27s,top .27s;z-index:5;filter:drop-shadow(0 2px 2px #000);pointer-events:none}
+.panel{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:10px}
+#die{font-size:64px;line-height:1;width:84px;height:84px;display:flex;align-items:center;justify-content:center;background:#fff;color:var(--bk);border-radius:16px;box-shadow:0 4px 0 var(--red)}
+#die.roll{animation:sh .15s infinite}@keyframes sh{50%{transform:rotate(14deg) scale(1.08)}}
+button{font:inherit;font-weight:700;color:#fff;background:var(--pu);border:2px solid #fff;border-radius:10px;padding:8px 14px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}button.big{background:var(--red);font-size:18px}
+#inv{display:flex;gap:6px}.slot{width:70px;height:62px;border:2px dashed var(--pu);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:10px;background:#0006}
+.slot.f{border-style:solid;border-color:#fff;background:var(--pu2);cursor:pointer;font-size:10px}.slot.f b{font-size:24px}
+#toasts{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:6px;width:min(92vw,420px);pointer-events:none}
+.toast{background:var(--bk);border:2px solid var(--red);border-left:8px solid var(--pu);border-radius:10px;padding:8px 12px;font-weight:600;animation:in .3s;box-shadow:0 4px 12px #000a}@keyframes in{from{transform:translateY(-20px) scale(.9);opacity:0}}
+.ov{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:40;padding:10px}
+.ov.on{display:flex}.box{background:var(--bk);border:3px solid var(--red);box-shadow:0 0 0 3px var(--pu);border-radius:16px;padding:16px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
+.box h2{margin-top:0}.opt{display:block;width:100%;text-align:left;margin:6px 0;background:var(--pu2)}
+.opt.ok{background:#1b8a3a}.opt.no{background:#a01626}.lv{font-size:12px;color:#ffd6dc}
+.box ul{padding-left:18px;line-height:1.4;font-size:14px}
+</style></head><body><div class="wrap">
+<h1>ESCAPE MS. LATIGAY!</h1>
+<div class="stats"><div class="stat" id="turn">—</div><div class="stat">Student turns<b id="sT">0</b></div><div class="stat">Teacher turns<b id="tT">0</b></div><div class="stat">Position<b id="pos">0/39</b></div></div>
+<div id="board"></div>
+<div class="panel">
+<div id="die">🎲</div><button class="big" id="roll">Roll the dice</button>
+<div><div style="font-size:12px;margin-bottom:2px">Shield inventory (tap to activate)</div><div id="inv"></div></div>
+</div>
+<div class="panel"><button id="pause">⏸ Pause</button><button id="restart">↻ Restart</button><button id="rules">📖 Rules</button></div>
+</div>
+<div id="toasts"></div>
+<div class="ov" id="ov"><div class="box" id="box"></div></div>
+<script>
+const Q=[
+["Through any two points there is exactly how many lines?","One","Two","Three","Infinitely many","Two points determine exactly one line.",1],
+["Three noncollinear points determine exactly one…","Plane","Line","Ray","Segment","Three points not on one line lie in exactly one plane.",1],
+["A ray has how many endpoints?","One","Two","None","Three","A ray starts at one endpoint and extends forever in one direction.",1],
+["Points that lie on the same line are called…","Collinear","Coplanar","Congruent","Adjacent","Collinear points share one line.",1],
+["M is the midpoint of AB. AM = 3x + 1 and MB = 4x − 5. Find x.","6","4","−4","9","At a midpoint AM = MB, so 3x + 1 = 4x − 5, giving x = 6.",3],
+["What is the complement of a 35° angle?","55°","145°","65°","35°","Complementary angles add to 90°: 90 − 35 = 55.",1],
+["What is the supplement of a 110° angle?","70°","80°","250°","20°","Supplementary angles add to 180°: 180 − 110 = 70.",1],
+["Vertical angles are always…","Congruent","Supplementary","Complementary","Adjacent","The Vertical Angles Theorem says they are congruent.",1],
+["Two angles that form a linear pair add up to…","180°","90°","360°","100°","A linear pair makes a straight line, so the sum is 180°.",1],
+["Adjacent angles share…","A vertex and a side","Only a vertex","Only a side","No points","Adjacent angles have a common vertex and a common side, with no overlap.",1],
+["Perpendicular lines intersect to form…","Right angles","Acute angles","Straight angles","No angles","Perpendicular lines meet at 90°.",1],
+["When parallel lines are cut by a transversal, corresponding angles are…","Congruent","Supplementary","Complementary","Always 90°","The Corresponding Angles Postulate says they are congruent.",2],
+["Parallel lines are cut by a transversal. One alternate interior angle is 65°. The other is…","65°","115°","25°","295°","Alternate interior angles are congruent when lines are parallel.",2],
+["Same-side interior angles formed by parallel lines are…","Supplementary","Congruent","Complementary","Vertical","They add up to 180°.",2],
+["A triangle has sides 5, 5 and 8. It is…","Isosceles","Equilateral","Scalene","Right","Two sides are equal, so it is isosceles.",1],
+["A triangle has angles 40° and 60°. The third angle is…","80°","100°","90°","70°","Angles sum to 180°: 180 − 100 = 80.",1],
+["A triangle with all angles 60° is…","Equilateral","Scalene","Obtuse","Right","Equiangular triangles are equilateral.",1],
+["The Exterior Angle Theorem says an exterior angle equals…","The sum of the two remote interior angles","The adjacent interior angle","180° minus nothing","The third angle","An exterior angle equals the sum of the two non-adjacent interior angles.",2],
+["An exterior angle is 110° and one remote interior angle is 50°. The other remote angle is…","60°","70°","160°","130°","110 = 50 + x, so x = 60.",2],
+["An isosceles triangle has a vertex angle of 40°. Each base angle is…","70°","140°","40°","100°","(180 − 40) ÷ 2 = 70.",3],
+["A right triangle has an acute angle of 28°. The other acute angle is…","62°","152°","72°","28°","The acute angles are complementary: 90 − 28 = 62.",1],
+["Angles (2x + 10)° and (3x + 20)° are supplementary. Find x.","30","20","36","28","5x + 30 = 180, so x = 30.",3],
+["An angle bisector divides an angle into…","Two congruent angles","Two right angles","Two supplementary angles","Three angles","A bisector makes two equal angles.",1],
+["An isosceles triangle has legs 2x + 3 and 5x − 9. Find x.","4","2","−4","6","2x + 3 = 5x − 9 gives 12 = 3x, so x = 4.",3],
+["In a two-column proof, the final statement should be…","What you are asked to prove","The given","A diagram","A guess","The last statement is the conclusion you set out to prove.",2]
+];
+const N=28,FIN=27,DET=14,QS=new Set([3,6,9,11,17,20,23,25]);
+const path=[];for(let r=7;r>=1;r--)path.push([r,1]);for(let c=2;c<=9;c++)path.push([1,c]);for(let r=2;r<=7;r++)path.push([r,9]);for(let c=8;c>=2;c--)path.push([7,c]);
+const $=id=>document.getElementById(id),B=$('board');
+const SH={P:{e:'🛡️',n:'Protection Shield'},F:{e:'❄️',n:'Freeze Shield'}};
+const FACES='⚀⚁⚂⚃⚄⚅';let G,cells=[],used=[];
+function build(){B.innerHTML='';cells=[];
+ const m=new Map();path.forEach((p,i)=>m.set(p[0]+','+p[1],i));
+ for(let r=0;r<9;r++)for(let c=0;c<11;c++){
+  if(r>=3&&r<=5&&c>=3&&c<=7)continue;
+  const inC=(r<3||r>7)&&(c<3||c>11);
+  const d=document.createElement('div');d.style.gridArea=(r+1)+'/'+(c+1);
+  const i=m.get(r+','+c);
+  d.className='c '+((r+c)%2?'w':'r')+(i!==undefined?' t':'');
+  if(i!==undefined){cells[i]=d;d.innerHTML='<i>'+i+'</i><span></span>'}
+  B.appendChild(d)}
+ [[0,0,'tl','📐','Geometry Class'],[0,8,'tr','👩‍🏫','Ms. Latigay'],[6,0,'bl','🎒','Start: the classroom'],[6,8,'br','🏃','Student escape!']].forEach(([r,c,k,e,t])=>{
+  const d=document.createElement('div');d.className='corner '+k;d.style.gridArea=(r+1)+'/'+(c+1)+'/'+(r+4)+'/'+(c+4);d.innerHTML=e+'<small>'+t+'</small>';B.insertBefore(d,B.firstChild)});
+ const mid=document.createElement('div');mid.id='mid';mid.innerHTML='ESCAPE MS. LATIGAY!<small>Reach 🏁 before she catches you</small>';B.appendChild(mid);
+ ['s','t'].forEach(k=>{const t=document.createElement('div');t.className='tok';t.id='tok'+k;t.textContent=k=='s'?'🧑‍🎓':'👩‍🏫';B.appendChild(t)});
+}
+function place(){['s','t'].forEach(k=>{const i=k=='s'?G.sp:G.tp,[r,c]=path[i],same=G.sp==G.tp,o=same?(k=='s'?-.18:.18):0,t=$('tok'+k);
+ t.style.left=((c+o)/11*100+0.2)+'%';t.style.top=(r/9*100+0.4)+'%'});
+ cells.forEach((d,i)=>{let s='';if(i==0)s='🚪';else if(i==FIN)s='🏁';else if(i==DET)s='🚨';else if(QS.has(i))s='❓';if(G.sh[i])s=SH[G.sh[i]].e;d.lastChild.textContent=s});
+ $('sT').textContent=G.sT;$('tT').textContent=G.tT;$('pos').textContent=G.sp+'/'+FIN;
+ $('inv').innerHTML='';for(let i=0;i<3;i++){const s=document.createElement('div');const h=G.inv[i];
+  s.className='slot'+(h?' f':'');if(h){s.innerHTML='<b>'+SH[h].e+'</b>'+SH[h].n.split(' ')[0];s.onclick=()=>activate(i)}else s.textContent='empty';$('inv').appendChild(s)}
+ let st=[];if(G.prot)st.push('🛡️ active');if(G.frz)st.push('❄️ active');
+ $('turn').innerHTML=(G.over?'Game over':G.turn=='S'?'🎒 Student’s turn':'👩‍🏫 Ms. Latigay’s turn')+(G.sT<3&&!G.over?'<br><small>Head start: turn '+Math.min(G.sT+1,3)+' of 3</small>':'')+(st.length?'<br><small>'+st.join(' ')+'</small>':'');
+ $('roll').disabled=G.turn!='S'||G.busy||G.over}
+function toast(m,ms=2800){const t=document.createElement('div');t.className='toast';t.innerHTML=m;$('toasts').appendChild(t);setTimeout(()=>t.remove(),ms)}
+async function sleep(ms){const g=G;await new Promise(r=>setTimeout(r,ms));while(G.paused)await new Promise(r=>setTimeout(r,100));if(g!==G)throw'abort'}
+function modal(h){$('box').innerHTML=h;$('ov').classList.add('on')}function close(){$('ov').classList.remove('on')}
+function ask(title,extra){return new Promise(res=>{
+ if(used.length>=Q.length)used=[];let k;do{k=Math.floor(Math.random()*Q.length)}while(used.includes(k));used.push(k);
+ const q=Q[k],o=q.slice(1,5).map((t,i)=>({t,ok:i==0})).sort(()=>Math.random()-.5),g=G;
+ modal('<h2>'+title+'</h2><div class="lv">'+['','Easy','Medium','Challenging'][q[6]]+'</div><p><b>'+q[0]+'</b></p><div id="os"></div><div id="fb"></div>');
+ o.forEach(x=>{const b=document.createElement('button');b.className='opt';b.textContent=x.t;b.onclick=()=>{
+  [...document.querySelectorAll('.opt')].forEach(z=>{z.disabled=true;if(z.textContent==o.find(y=>y.ok).t)z.classList.add('ok')});
+  if(!x.ok)b.classList.add('no');
+  $('fb').innerHTML='<p>'+(x.ok?'✅ Correct!':'❌ Not quite.')+' '+q[5]+'</p><button class="big" id="go">Continue</button>';
+  $('go').onclick=()=>{close();if(g===G)res(x.ok)}};$('os').appendChild(b)});
+ if(extra){const b=document.createElement('button');b.textContent=extra.l;b.style.marginTop='8px';b.onclick=()=>{close();if(g===G)res('shield')};$('os').after(b)}})}
+async function roll(who){const d=$('die');d.classList.add('roll');for(let i=0;i<10;i++){d.textContent=FACES[Math.floor(Math.random()*6)];await sleep(70)}
+ d.classList.remove('roll');const v=1+Math.floor(Math.random()*6);d.textContent=FACES[v-1];toast((who=='S'?'🎒 You':'👩‍🏫 Ms. Latigay')+' rolled a <b>'+v+'</b>');await sleep(500);return v}
+function spawn(force){const n=Object.keys(G.sh).length;if(n>=3&&!force)return;
+ const free=[];for(let i=1;i<FIN;i++)if(!G.sh[i]&&i!=G.sp&&i!=G.tp)free.push(i);if(!free.length)return;
+ const i=free[Math.floor(Math.random()*free.length)],t=Math.random()<.5?'P':'F';G.sh[i]=t;toast('✨ A '+SH[t].n+' '+SH[t].e+' appeared on the board!');place()}
+function give(t){if(G.inv.length>=3){toast('🎒 Inventory full — use a shield first!');return false}G.inv.push(t);return true}
+function activate(i){if(G.over||G.paused||$('ov').classList.contains('on'))return;
+ const t=G.inv[i];if(!t)return;
+ if(t=='P'){if(G.prot)return toast('Protection is already active.');G.prot=true;toast('🛡️ Protection Shield activated! It blocks one capture this round.')}
+ else{if(G.frz)return toast('Freeze is already active.');G.frz=true;toast('❄️ Freeze activated! Ms. Latigay can’t move on her next turn.')}
+ G.inv.splice(i,1);place()}
+async function walk(k,n){for(let s=0;s<n;s++){if(k=='s'){if(G.sp>=FIN)break;G.sp++}else{G.tp++;if(G.tp==G.sp){place();return true}}place();await sleep(290)}return false}
+async function studentTurn(){const g=G;G.busy=true;place();
+ if(G.lose){G.lose=false;toast('🚨 You lose this turn (detention).');await sleep(900)}
+ else{const v=await roll('S');let tgt=Math.min(G.sp+v,FIN),ok=true;
+  if(QS.has(tgt)||tgt==DET&&false){ok=await ask('❓ Geometry Question — answer to move!');if(!ok)toast('You stay put and lose your turn.')}
+  if(ok){await walk('s',tgt-G.sp);
+   if(G.sh[G.sp]){const t=G.sh[G.sp];if(give(t)){delete G.sh[G.sp];toast('🎒 You collected a '+SH[t].n+' '+SH[t].e)}}
+   if(G.sp==FIN)return end(true);
+   if(G.sp==DET)await detention('🚨 DETENTION!')}}
+ G.sT++;place();
+ if(Math.random()<.18&&G.sT>=1)await randomEvent();
+ if(G.sp==FIN)return end(true);
+ if(Math.random()<.3)spawn();
+ G.busy=false;if(G.sT>=3)G.turn='T';place();if(G.turn=='T')await teacherTurn()}
+async function detention(title){
+ const hasS=G.inv.length>0;toast('🚨 <b>Detention!</b> Answer correctly to be released.');
+ const r=await ask(title+' Answer correctly to be released.',hasS?{l:'Use a shield to escape detention'}:null);
+ if(r=='shield'){G.inv.shift();toast('🛡️ You used a shield to escape detention!')}
+ else if(r)toast('✅ Released from detention!');else{G.lose=true;toast('❌ You stay in detention and lose your next turn.')}place()}
+async function randomEvent(){const ev=['lucky','delay','bonus','shield','det'],w=[3,3,3,3,1];let x=Math.random()*13,e;for(let i=0;i<5;i++){if((x-=w[i])<0){e=ev[i];break}}e=e||'lucky';
+ if(e=='lucky'){if(G.sp>=FIN-3)return randomEvent2();toast('🍀 <b>Lucky Move!</b> Move forward 2 extra spaces.',3200);await sleep(900);await walk('s',2);
+  if(G.sh[G.sp]&&give(G.sh[G.sp])){delete G.sh[G.sp]}if(G.sp==DET)await detention('🚨 DETENTION!')}
+ else if(e=='delay'){G.skip++;toast('🕒 <b>Teacher Delay!</b> Ms. Latigay skips her next turn.',3200)}
+ else if(e=='bonus'){toast('📚 <b>Geometry Bonus!</b> Answer for a free shield.',2500);await sleep(900);
+  if(await ask('📚 Bonus Question')===true){const t=Math.random()<.5?'P':'F';if(give(t))toast('🎁 Bonus: '+SH[t].n+' '+SH[t].e)}else toast('No bonus this time.')}
+ else if(e=='shield'){toast('🎁 <b>Shield Spawn!</b>');spawn(true)}
+ else if(e=='det'&&G.sT>=2&&G.sp<FIN-4){toast('🚨 <b>Detention event!</b>',3000);await sleep(900);await detention('🚨 SENT TO DETENTION!')}
+ place()}
+function randomEvent2(){G.skip++;toast('🕒 <b>Teacher Delay!</b> Ms. Latigay skips her next turn.',3200)}
+async function teacherTurn(){G.busy=true;place();await sleep(700);
+ if(G.frz){G.frz=false;G.tT++;toast('❄️ Ms. Latigay is frozen and can’t move!');await sleep(1000)}
+ else if(G.skip>0){G.skip--;G.tT++;toast('🕒 Ms. Latigay is delayed this turn.');await sleep(1000)}
+ else{const v=await roll('T');G.tT++;const caught=await walk('t',v);
+  if(caught){if(G.prot){G.prot=false;G.tp=Math.max(0,G.sp-3);toast('🛡️ Your Protection Shield blocked Ms. Latigay! She is pushed back 3 spaces.',3500);place();await sleep(1200)}
+   else return end(false)}}
+ G.prot=false;G.turn='S';G.busy=false;place()}
+function end(win){G.over=true;G.busy=true;place();
+ modal(win?'<h2>🏁 YOU ESCAPED!</h2><p>You reached the finish before Ms. Latigay caught you. Great geometry!</p><button class="big" onclick="start()">Play again</button>':'<h2>😱 CAUGHT!</h2><p>Ms. Latigay landed on your square. Study your angles and try again!</p><button class="big" onclick="start()">Try again</button>');$('ov').classList.add('on')}
+function start(){close();$('toasts').innerHTML='';used=[];G={sp:0,tp:0,sT:0,tT:0,inv:[],sh:{},prot:false,frz:false,skip:0,lose:false,over:false,paused:false,busy:false,turn:'S'};$('pause').textContent='⏸ Pause';place();toast('Both players start together. You get 3 turns first!',3500)}
+$('roll').onclick=()=>{if(G.turn=='S'&&!G.busy&&!G.over&&!G.paused)studentTurn().catch(e=>{if(e!=='abort')console.error(e)})};
+$('restart').onclick=start;
+$('pause').onclick=()=>{if(G.over)return;G.paused=!G.paused;$('pause').textContent=G.paused?'▶ Resume':'⏸ Pause';if(G.paused)modal('<h2>⏸ Paused</h2><button class="big" onclick="$(\'pause\').click()">Resume</button>');else close()};
+$('rules').onclick=()=>{if(G.paused)return;const was=$('ov').classList.contains('on');if(was)return toast('Finish the current question first.');G.paused=true;
+ modal('<h2>📖 How to play</h2><ul><li>Reach 🏁 before Ms. Latigay lands on your square. Both start on the same square (🚪).</li><li>You take the first <b>3 turns</b>; then turns alternate, student first.</li><li>Roll the die and move that many spaces around the track. Red/white colors are decoration only.</li><li>❓ Question squares: answer correctly to move, otherwise you lose your turn.</li><li>🚨 Detention: answer correctly to be released, or lose your next turn (a shield can free you).</li><li>🛡️ Protection blocks one capture (she is pushed back). ❄️ Freeze stops her next move. Only you can collect shields (max 3). Tap a shield anytime to activate it; each lasts one round.</li><li>Random events can help you along the way. Questions cover geometry through Unit 4.</li></ul><button class="big" id="cl">Got it</button>');
+ $('cl').onclick=()=>{G.paused=false;close()}};
+build();start();
+</script></body></html>
